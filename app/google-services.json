@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "488924381458",
+    "project_id": "civsetu-c18ea",
+    "storage_bucket": "civsetu-c18ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:488924381458:android:882fb88c7e1afe873c33cb",
+        "android_client_info": {
+          "package_name": "com.example.civicapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZaGqE_x1It4VZBDdXcNbCdg6DI3XZcNA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:488924381458:android:6ea433d38543deaf3c33cb",
+        "android_client_info": {
+          "package_name": "com.example.civsetu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZaGqE_x1It4VZBDdXcNbCdg6DI3XZcNA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
