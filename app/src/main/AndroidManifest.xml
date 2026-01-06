@@ -34,6 +34,10 @@
             android:name=".ReportIssueActivity"
             android:exported="false"
             android:label="Report Issue" />
+        <activity
+            android:name=".IssueDetailActivity"
+            android:exported="false"
+            android:label="Issue Details" />
     </application>
 
 </manifest>

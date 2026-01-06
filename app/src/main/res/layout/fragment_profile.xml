@@ -5,7 +5,8 @@
     android:layout_height="match_parent"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="24dp"
+    android:background="@color/bg_light_blue">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:layout_width="120dp"
@@ -48,6 +49,7 @@
             android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_edit_profile"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
@@ -64,6 +66,7 @@
                 android:background="@color/bg_light_blue" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_settings"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
@@ -80,6 +83,7 @@
                 android:background="@color/bg_light_blue" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_logout"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
