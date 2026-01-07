@@ -16,7 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="120dp"
+        android:layout_marginTop="80dp"
         app:cardCornerRadius="32dp"
         app:cardElevation="8dp"
         app:layout_constraintTop_toTopOf="parent"
@@ -28,21 +28,20 @@
             android:background="@color/white"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="32dp">
+            android:padding="28dp">
 
             <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:src="@drawable/civiclogo"
-                />
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/civiclogo" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:text="CivSetu"
                 android:textColor="@color/text_dark_blue"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -50,52 +49,88 @@
                 android:layout_height="wrap_content"
                 android:text="शासन सोडवणार नागरिकांच्या समस्या"
                 android:textColor="@color/text_hint_blue"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:hint="Email"
+                app:boxBackgroundColor="@color/white"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxStrokeWidth="1dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_email"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Password"
+                app:boxBackgroundColor="@color/white"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxStrokeWidth="1dp"
+                app:passwordToggleEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_login"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="20dp"
+                android:text="Login"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp"
+                app:backgroundTint="@color/primary_blue" />
+
+            <TextView
+                android:id="@+id/tv_register"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="New Citizen? Create Account"
+                android:textColor="@color/primary_blue"
+                android:textStyle="bold"
+                android:textSize="14sp"/>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginVertical="32dp"
+                android:layout_marginVertical="20dp"
                 android:background="#F0F0F0" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_google_login"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginBottom="16dp"
+                android:layout_height="50dp"
                 android:text="Continue with Google"
                 android:textAllCaps="false"
                 android:textColor="@color/text_dark_blue"
                 app:backgroundTint="@color/secondary_blue"
                 app:cornerRadius="16dp"
                 app:icon="@android:drawable/ic_menu_send"
-                app:iconGravity="textStart"
                 app:iconTint="@color/primary_blue" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_github_login"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:text="Continue with GitHub"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                app:backgroundTint="@color/black"
-                app:cornerRadius="16dp"
-                app:icon="@android:drawable/ic_menu_info_details"
-                app:iconGravity="textStart"
-                app:iconTint="@color/white" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:text="By continuing, you agree to make your city better."
-                android:textColor="@color/text_hint_blue"
-                android:textSize="11sp" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

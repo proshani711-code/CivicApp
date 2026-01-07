@@ -40,26 +40,22 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp"/>
 
-            <com.google.android.material.textfield.TextInputLayout
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                app:boxBackgroundColor="@color/white"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeWidth="0dp"
-                app:boxStrokeWidthFocused="1dp">
-
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="What's happening?"
                     android:inputType="textMultiLine"
-                    android:minLines="3" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:minLines="3"
+                    android:padding="16dp"
+                    android:background="@android:color/transparent" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -77,12 +73,14 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btn_add_photo"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
                     android:layout_marginEnd="12dp"
                     app:cardBackgroundColor="@color/secondary_blue"
                     app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp">
+                    app:cardElevation="0dp"
+                    android:clickable="true"
+                    android:focusable="true">
                     <ImageView
                         android:id="@+id/iv_preview"
                         android:layout_width="match_parent"
@@ -108,16 +106,33 @@
                         android:textColor="@color/text_hint_blue"
                         android:textSize="14sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_record_voice"
-                        style="@style/Widget.Material3.Button.TextButton"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Add Voice Note"
-                        android:textAllCaps="false"
-                        app:icon="@android:drawable/ic_btn_speak_now"
-                        app:iconTint="@color/primary_blue"
-                        android:padding="0dp"/>
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_record_voice"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Record Voice"
+                            android:textAllCaps="false"
+                            app:icon="@android:drawable/ic_btn_speak_now"
+                            app:iconTint="@color/primary_blue"
+                            android:padding="0dp"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_play_voice"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:visibility="gone"
+                            app:icon="@android:drawable/ic_media_play"
+                            app:iconTint="@color/success_green"
+                            android:layout_marginStart="8dp"/>
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_voice_status"
@@ -146,7 +161,9 @@
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/secondary_blue"
-                app:strokeWidth="1dp">
+                app:strokeWidth="1dp"
+                android:clickable="true"
+                android:focusable="true">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -169,6 +186,14 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <ProgressBar
+                android:id="@+id/progress_bar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone"
+                android:layout_marginBottom="16dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_submit_report"

@@ -1,6 +1,5 @@
 package com.example.civicapp;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +8,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 public class ReportsFragment extends Fragment {
 
@@ -17,15 +18,11 @@ public class ReportsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_reports, container, false);
 
-        // Make the static reports clickable
-        ViewGroup reportContainer = view.findViewById(R.id.ll_reports_list);
-        if (reportContainer != null) {
-            for (int i = 0; i < reportContainer.getChildCount(); i++) {
-                View child = reportContainer.getChildAt(i);
-                child.setOnClickListener(v -> {
-                    startActivity(new Intent(getActivity(), IssueDetailActivity.class));
-                });
-            }
+        RecyclerView rvReports = view.findViewById(R.id.rv_reports);
+        if (rvReports != null) {
+            rvReports.setLayoutManager(new LinearLayoutManager(getContext()));
+            ReportsAdapter adapter = new ReportsAdapter(MockData.reports);
+            rvReports.setAdapter(adapter);
         }
 
         return view;

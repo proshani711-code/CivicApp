@@ -115,12 +115,9 @@ public class ReportIssueActivity extends AppCompatActivity {
         String[] items = {"Take Photo", "Record Video"};
         new AlertDialog.Builder(this)
                 .setTitle("Select Media")
-                .setItems(items, (dialog, which) -> {
-                    if (which == 0) {
-                        openCamera();
-                    } else {
-                        openVideo();
-                    }
+                .setItems(items, (dialog, i) -> {
+                    if (i == 0) openCamera();
+                    else openVideo();
                 })
                 .show();
     }
@@ -182,6 +179,8 @@ public class ReportIssueActivity extends AppCompatActivity {
             Toast.makeText(this, "Please tag your location first", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        MockData.addReport("New Civic Issue", tvLocationStatus.getText().toString());
 
         new AlertDialog.Builder(this)
                 .setTitle("Report Submitted")

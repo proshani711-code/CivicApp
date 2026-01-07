@@ -43,6 +43,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
+            android:id="@+id/tv_issue_subtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="2 hours ago • Main Square"

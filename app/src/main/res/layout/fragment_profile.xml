@@ -9,6 +9,7 @@
     android:background="@color/bg_light_blue">
 
     <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/iv_profile_img"
         android:layout_width="120dp"
         android:layout_height="120dp"
         android:layout_marginTop="32dp"
@@ -19,6 +20,7 @@
         app:strokeWidth="4dp" />
 
     <TextView
+        android:id="@+id/tv_profile_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -28,6 +30,7 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/tv_profile_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Verified Citizen"
