@@ -32,7 +32,6 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Issue Summary Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -52,7 +51,7 @@
                         android:id="@+id/tv_detail_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Pothole Reported"
+                        android:text="Loading..."
                         android:textColor="@color/text_dark_blue"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -62,8 +61,16 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="FC Road, Pune"
+                        android:text=""
                         android:textColor="@color/text_hint_blue" />
+
+                    <TextView
+                        android:id="@+id/tv_detail_desc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text=""
+                        android:textColor="@color/text_dark_blue" />
 
                     <View
                         android:layout_width="match_parent"
@@ -79,16 +86,17 @@
                         android:textStyle="bold"
                         android:layout_marginBottom="16dp"/>
 
-                    <!-- Timeline Item 1 -->
                     <LinearLayout
+                        android:id="@+id/ll_step_submitted"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
                         <ImageView
+                            android:id="@+id/iv_dot_submitted"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@android:drawable/presence_online"
-                            app:tint="@color/success_green" />
+                            app:tint="@color/text_hint_blue" />
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -101,30 +109,33 @@
                                 android:textColor="@color/text_dark_blue"
                                 android:textStyle="bold" />
                             <TextView
+                                android:id="@+id/tv_time_submitted"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="10:30 AM, Today"
+                                android:text=""
                                 android:textColor="@color/text_hint_blue"
                                 android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/line_1"
                         android:layout_width="2dp"
                         android:layout_height="30dp"
                         android:layout_marginStart="9dp"
-                        android:background="@color/success_green" />
+                        android:background="@color/secondary_blue" />
 
-                    <!-- Timeline Item 2 -->
                     <LinearLayout
+                        android:id="@+id/ll_step_review"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
                         <ImageView
+                            android:id="@+id/iv_dot_review"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@android:drawable/presence_online"
-                            app:tint="@color/primary_blue" />
+                            app:tint="@color/text_hint_blue" />
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -137,30 +148,32 @@
                                 android:textColor="@color/text_dark_blue"
                                 android:textStyle="bold" />
                             <TextView
+                                android:id="@+id/tv_time_review"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="11:45 AM, Today"
+                                android:text="Pending Verification"
                                 android:textColor="@color/text_hint_blue"
                                 android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/line_2"
                         android:layout_width="2dp"
                         android:layout_height="30dp"
                         android:layout_marginStart="9dp"
                         android:background="@color/secondary_blue" />
 
-                    <!-- Timeline Item 3 -->
                     <LinearLayout
+                        android:id="@+id/ll_step_resolved"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:alpha="0.5"
                         android:orientation="horizontal">
                         <ImageView
+                            android:id="@+id/iv_dot_resolved"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:src="@android:drawable/presence_invisible"
+                            android:src="@android:drawable/presence_online"
                             app:tint="@color/text_hint_blue" />
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -174,9 +187,10 @@
                                 android:textColor="@color/text_dark_blue"
                                 android:textStyle="bold" />
                             <TextView
+                                android:id="@+id/tv_time_resolved"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Estimated: Within 48 hours"
+                                android:text="Awaiting Action"
                                 android:textColor="@color/text_hint_blue"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -188,25 +202,35 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Media Attached"
+                android:text="Media Proof"
                 android:textColor="@color/text_dark_blue"
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp"/>
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="150dp"
-                android:layout_height="150dp"
+                android:layout_width="match_parent"
+                android:layout_height="250dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp">
                 <ImageView
+                    android:id="@+id/iv_detail_media"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@android:drawable/ic_menu_gallery"
-                    android:padding="40dp"
                     app:tint="@color/primary_blue"
                     android:background="@color/secondary_blue"/>
             </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_play_detail_voice"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="16dp"
+                android:text="Listen to Voice Report"
+                android:visibility="gone"
+                app:icon="@android:drawable/ic_btn_speak_now" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

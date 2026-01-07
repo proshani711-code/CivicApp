@@ -10,37 +10,68 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class HomeFragment extends Fragment {
+
+    private RecyclerView rvRecentActivity;
+    private IssuesAdapter adapter;
+    private List<Issue> issueList;
+    private FirebaseFirestore db;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
+        db = FirebaseFirestore.getInstance();
+        rvRecentActivity = view.findViewById(R.id.rv_recent_activity);
+        issueList = new ArrayList<>();
+        adapter = new IssuesAdapter(issueList);
+
+        rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvRecentActivity.setAdapter(adapter);
+
         MaterialButton btnReport = view.findViewById(R.id.btn_report_home);
         btnReport.setOnClickListener(v -> {
             startActivity(new Intent(getActivity(), ReportIssueActivity.class));
         });
 
-        // Make recent activity cards interactive
-        setupInteractiveCards(view);
+        fetchRecentIssues();
 
         return view;
     }
 
-    private void setupInteractiveCards(View view) {
-        // Since we are using <include>, we need to handle them differently in a real adapter,
-        // but for this static demo, we'll find the views by their container if possible or just mock the behavior.
-        View card1 = view.findViewById(R.id.card_issue); // This will only find the first one due to duplicate IDs in includes
-        if (card1 != null) {
-            card1.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), IssueDetailActivity.class);
-                startActivity(intent);
-            });
-        }
+    private void fetchRecentIssues() {
+        // Fetch last 5 issues ordered by timestamp for "Recent Activity"
+        db.collection("issues")
+                .orderBy("timestamp", Query.Direction.DESCENDING)
+                .limit(5)
+                .addSnapshotListener((value, error) -> {
+                    if (error != null) {
+                        Toast.makeText(getContext(), "Error loading activity", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if (value != null) {
+                        issueList.clear();
+                        for (com.google.firebase.firestore.DocumentSnapshot doc : value.getDocuments()) {
+                            Issue issue = doc.toObject(Issue.class);
+                            if (issue != null) {
+                                issue.setId(doc.getId());
+                                issueList.add(issue);
+                            }
+                        }
+                        adapter.notifyDataSetChanged();
+                    }
+                });
     }
 }

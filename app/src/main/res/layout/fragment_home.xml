@@ -77,9 +77,11 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <include layout="@layout/item_issue_summary" />
-        <include layout="@layout/item_issue_summary" />
-        <include layout="@layout/item_issue_summary" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_recent_activity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

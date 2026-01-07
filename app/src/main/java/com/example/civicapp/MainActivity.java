@@ -19,7 +19,6 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
@@ -94,13 +93,13 @@ public class MainActivity extends AppCompatActivity {
         if (user != null) {
             db.collection("users").document(user.getUid())
                     .addSnapshotListener((snapshot, e) -> {
-                        if (errorOccurred(e)) return;
+                        if (e != null) return;
 
                         if (snapshot != null && snapshot.exists()) {
                             String name = snapshot.getString("name");
                             String profileUrl = snapshot.getString("profileUrl");
 
-                            if (tvHeaderTitle != null && (tvHeaderTitle.getText().toString().startsWith("Hi,") || tvHeaderTitle.getText().toString().isEmpty())) {
+                            if (tvHeaderTitle != null && (tvHeaderTitle.getText().toString().startsWith("Hi,") || tvHeaderTitle.getText().toString().isEmpty() || tvHeaderTitle.getText().toString().equals("CivSetu"))) {
                                 tvHeaderTitle.setText("Hi, " + (name != null ? name : "Citizen") + "!");
                             }
 
@@ -110,14 +109,6 @@ public class MainActivity extends AppCompatActivity {
                         }
                     });
         }
-    }
-
-    private boolean errorOccurred(Exception e) {
-        if (e != null) {
-            Toast.makeText(this, "Real-time sync error", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return false;
     }
 
     private void openGoogleMaps() {
