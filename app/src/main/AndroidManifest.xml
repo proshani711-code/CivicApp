@@ -11,17 +11,22 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/civiclogo"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/civiclogo"
         android:supportsRtl="true"
         android:theme="@style/Theme.CivicApp">
-        
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyAxpEVlmQC5zf4xbja8rK30LVKnTmr1O7w" />
+
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -41,7 +46,8 @@
             
         <activity
             android:name=".MainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustNothing" />
             
         <activity
             android:name=".ReportIssueActivity"
@@ -52,6 +58,19 @@
             android:name=".IssueDetailActivity"
             android:exported="false"
             android:label="Issue Details" />
+
+        <activity
+            android:name=".LocationPickerActivity"
+            android:exported="false"
+            android:label="Select Location" />
+
+        <service
+            android:name=".MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
             
     </application>
 

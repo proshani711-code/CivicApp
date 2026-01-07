@@ -15,12 +15,20 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
     private TextView tvHeaderTitle;
+    private ImageView ivProfileHeader;
     private View appBarLayout;
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,7 +36,11 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
         tvHeaderTitle = findViewById(R.id.tv_header_title);
+        ivProfileHeader = findViewById(R.id.iv_profile_header);
         appBarLayout = findViewById(R.id.app_bar);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -37,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        updateHeaderName();
+        listenToUserData();
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
         
@@ -53,19 +65,18 @@ public class MainActivity extends AppCompatActivity {
 
             if (itemId == R.id.nav_home) {
                 selectedFragment = new HomeFragment();
-                appBarLayout.setVisibility(View.VISIBLE);
-                updateHeaderName();
+                if (appBarLayout != null) appBarLayout.setVisibility(View.VISIBLE);
             } else if (itemId == R.id.nav_reports) {
                 selectedFragment = new ReportsFragment();
-                appBarLayout.setVisibility(View.VISIBLE);
-                tvHeaderTitle.setText("My Reports");
+                if (appBarLayout != null) appBarLayout.setVisibility(View.VISIBLE);
+                if (tvHeaderTitle != null) tvHeaderTitle.setText("My Reports");
             } else if (itemId == R.id.nav_map) {
                 openGoogleMaps();
-                return false; // Don't switch fragment, just open Maps
+                return false;
             } else if (itemId == R.id.nav_profile) {
                 selectedFragment = new ProfileFragment();
-                appBarLayout.setVisibility(View.VISIBLE);
-                tvHeaderTitle.setText("Profile");
+                if (appBarLayout != null) appBarLayout.setVisibility(View.VISIBLE);
+                if (tvHeaderTitle != null) tvHeaderTitle.setText("Profile");
             }
 
             if (selectedFragment != null) {
@@ -78,10 +89,35 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void updateHeaderName() {
-        if (tvHeaderTitle != null) {
-            tvHeaderTitle.setText("Hi, " + MockData.currentUserName + "!");
+    private void listenToUserData() {
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user != null) {
+            db.collection("users").document(user.getUid())
+                    .addSnapshotListener((snapshot, e) -> {
+                        if (errorOccurred(e)) return;
+
+                        if (snapshot != null && snapshot.exists()) {
+                            String name = snapshot.getString("name");
+                            String profileUrl = snapshot.getString("profileUrl");
+
+                            if (tvHeaderTitle != null && (tvHeaderTitle.getText().toString().startsWith("Hi,") || tvHeaderTitle.getText().toString().isEmpty())) {
+                                tvHeaderTitle.setText("Hi, " + (name != null ? name : "Citizen") + "!");
+                            }
+
+                            if (ivProfileHeader != null && profileUrl != null && !profileUrl.isEmpty()) {
+                                Glide.with(this).load(profileUrl).circleCrop().into(ivProfileHeader);
+                            }
+                        }
+                    });
         }
+    }
+
+    private boolean errorOccurred(Exception e) {
+        if (e != null) {
+            Toast.makeText(this, "Real-time sync error", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return false;
     }
 
     private void openGoogleMaps() {
