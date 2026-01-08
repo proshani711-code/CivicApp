@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_light_blue"
+    android:background="?android:attr/windowBackground"
     tools:context=".MainActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -33,7 +33,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CivSetu"
-                    android:textColor="@color/text_dark_blue"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Your city needs you today"
-                    android:textColor="@color/text_hint_blue"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -56,7 +56,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-                app:strokeColor="@color/white"
+                app:strokeColor="?attr/colorPrimary"
                 app:strokeWidth="2dp" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -77,7 +77,7 @@
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="100dp"
         android:src="@android:drawable/stat_notify_chat"
-        app:backgroundTint="@color/primary_blue"
+        app:backgroundTint="?attr/colorPrimary"
         app:tint="@color/white"
         app:rippleColor="@color/secondary_blue" />
 
@@ -89,9 +89,9 @@
         android:layout_margin="16dp"
         android:background="@drawable/bg_bottom_nav"
         app:elevation="4dp"
-        app:itemIconTint="@color/primary_blue"
-        app:itemRippleColor="@color/secondary_blue"
-        app:itemTextColor="@color/text_dark_blue"
+        app:itemIconTint="?attr/colorPrimary"
+        app:itemRippleColor="?attr/colorSecondary"
+        app:itemTextColor="?android:attr/textColorPrimary"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu" />
 

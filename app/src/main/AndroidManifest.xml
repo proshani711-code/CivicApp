@@ -25,7 +25,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAxpEVlmQC5zf4xbja8rK30LVKnTmr1O7w" />
+            android:value="AIzaSyD0LWIc1hRZJgC3hRPkWB36I_cWentEnIU" />
 
         <activity
             android:name=".SplashActivity"

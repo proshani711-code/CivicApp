@@ -129,7 +129,8 @@ public class HomeFragment extends Fragment {
                 .build();
 
         NewsApiService service = retrofit.create(NewsApiService.class);
-        Call<NewsResponse> call = service.getTopHeadlines("in", "technology", "98327d1fb52341d3b5e1d7d3e3a2cabe");
+        // Using the new API key provided
+        Call<NewsResponse> call = service.getTopHeadlines("in", "technology", "a77db488da8de2941560ab37a75b02a3");
 
         call.enqueue(new Callback<NewsResponse>() {
             @Override

@@ -19,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
@@ -130,13 +131,33 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showSettingsDialog() {
-        String[] options = {"Change Language", "Privacy Policy"};
+        String[] options = {"Dark Mode", "Change Language", "Privacy Policy"};
         new AlertDialog.Builder(requireContext())
                 .setTitle("Settings")
                 .setItems(options, (dialog, which) -> {
-                    if (which == 1) showPrivacyPolicy();
-                    else Toast.makeText(getContext(), "Language options coming soon!", Toast.LENGTH_SHORT).show();
+                    switch (which) {
+                        case 0:
+                            toggleDarkMode();
+                            break;
+                        case 1:
+                            Toast.makeText(getContext(), "Language options coming soon!", Toast.LENGTH_SHORT).show();
+                            break;
+                        case 2:
+                            showPrivacyPolicy();
+                            break;
+                    }
                 }).show();
+    }
+
+    private void toggleDarkMode() {
+        int nightMode = AppCompatDelegate.getDefaultNightMode();
+        if (nightMode == AppCompatDelegate.MODE_NIGHT_YES) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+            Toast.makeText(getContext(), "Light Mode enabled", Toast.LENGTH_SHORT).show();
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+            Toast.makeText(getContext(), "Dark Mode enabled", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void showPrivacyPolicy() {

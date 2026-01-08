@@ -20,6 +20,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -61,8 +62,9 @@ public class ReportIssueActivity extends AppCompatActivity {
     private Bitmap photoBitmap = null;
     private String audioPath = null;
     
-    private double currentLat = 18.5590; // Default Aundh
+    private double currentLat = 18.5590; 
     private double currentLng = 73.8050;
+    private String currentAreaName = "Unknown Area";
     
     private MediaRecorder recorder = null;
     private FirebaseFirestore db;
@@ -110,7 +112,9 @@ public class ReportIssueActivity extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     currentLat = result.getData().getDoubleExtra("lat", currentLat);
                     currentLng = result.getData().getDoubleExtra("lng", currentLng);
-                    tvLocationStatus.setText(String.format(Locale.US, "%.6f, %.6f", currentLat, currentLng));
+                    currentAreaName = result.getData().getStringExtra("areaName");
+                    
+                    tvLocationStatus.setText(currentAreaName + " (" + String.format(Locale.US, "%.4f, %.4f", currentLat, currentLng) + ")");
                     isLocationDetected = true;
                     ImageView icon = findViewById(R.id.iv_location_icon);
                     if (icon != null) icon.setImageResource(android.R.drawable.checkbox_on_background);
@@ -302,9 +306,9 @@ public class ReportIssueActivity extends AppCompatActivity {
 
         Map<String, Object> issue = new HashMap<>();
         issue.put("uid", mAuth.getUid());
-        issue.put("title", "Civic Issue Reported");
+        issue.put("title", currentAreaName);
         issue.put("description", etDescription.getText().toString());
-        issue.put("location", currentLat + ", " + currentLng);
+        issue.put("location", currentAreaName);
         issue.put("status", "pending");
         issue.put("priority", "medium");
         issue.put("createdAt", now);
@@ -313,6 +317,7 @@ public class ReportIssueActivity extends AppCompatActivity {
         issue.put("resolutionRemarks", "");
         issue.put("isValid", true);
         issue.put("verifications", 0);
+        issue.put("timestamp", System.currentTimeMillis());
         
         Map<String, Object> coords = new HashMap<>();
         coords.put("lat", currentLat);

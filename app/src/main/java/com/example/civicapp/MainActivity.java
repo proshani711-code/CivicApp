@@ -1,12 +1,10 @@
 package com.example.civicapp;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
             return insets;
         });
 
@@ -76,8 +74,8 @@ public class MainActivity extends AppCompatActivity {
                 if (appBarLayout != null) appBarLayout.setVisibility(View.VISIBLE);
                 if (tvHeaderTitle != null) tvHeaderTitle.setText("My Reports");
             } else if (itemId == R.id.nav_map) {
-                openGoogleMaps();
-                return false;
+                selectedFragment = new ExploreFragment();
+                if (appBarLayout != null) appBarLayout.setVisibility(View.GONE);
             } else if (itemId == R.id.nav_profile) {
                 selectedFragment = new ProfileFragment();
                 if (appBarLayout != null) appBarLayout.setVisibility(View.VISIBLE);
@@ -114,17 +112,6 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                     });
-        }
-    }
-
-    private void openGoogleMaps() {
-        Uri gmmIntentUri = Uri.parse("geo:18.5204,73.8567?q=Pune Civic Issues");
-        Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
-        mapIntent.setPackage("com.google.android.apps.maps");
-        if (mapIntent.resolveActivity(getPackageManager()) != null) {
-            startActivity(mapIntent);
-        } else {
-            Toast.makeText(this, "Google Maps app not found", Toast.LENGTH_SHORT).show();
         }
     }
 }

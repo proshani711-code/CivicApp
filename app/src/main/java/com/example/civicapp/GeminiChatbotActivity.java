@@ -1,6 +1,8 @@
 package com.example.civicapp;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,6 +30,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -34,11 +38,12 @@ public class GeminiChatbotActivity extends AppCompatActivity {
 
     private RecyclerView rvChat;
     private EditText etMessage;
-    private ImageButton btnSend;
+    private ImageButton btnSend, btnMic;
     private ProgressBar progressBar;
     private ChatAdapter adapter;
     private List<ChatMessage> chatMessages;
     private GenerativeModelFutures model;
+    private static final int SPEECH_REQUEST_CODE = 102;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,21 +58,48 @@ public class GeminiChatbotActivity extends AppCompatActivity {
         rvChat = findViewById(R.id.rv_chat);
         etMessage = findViewById(R.id.et_message);
         btnSend = findViewById(R.id.btn_send);
+        btnMic = findViewById(R.id.btn_mic);
         progressBar = findViewById(R.id.progress_bar);
 
         chatMessages = new ArrayList<>();
         adapter = new ChatAdapter(chatMessages);
-        rvChat.setLayoutManager(new LinearLayoutManager(this));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
+        layoutManager.setStackFromEnd(true);
+        rvChat.setLayoutManager(layoutManager);
         rvChat.setAdapter(adapter);
 
-        // Initialize Gemini with the updated API Key
-        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyAtQaE8ORHe7wF569BHw_BxBTZPo3JiNsg");
+        // API Key update as requested
+        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyCsA8xp0j9zR-msmJNr8ZO5PIJWbCNBLb0");
         model = GenerativeModelFutures.from(gm);
 
         btnSend.setOnClickListener(v -> sendMessage());
+        btnMic.setOnClickListener(v -> startVoiceInput());
         
-        // Initial AI message
         addMessage("Hi! I'm your CivSetu AI assistant. How can I help you improve your city today?", false);
+    }
+
+    private void startVoiceInput() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak your query...");
+        try {
+            startActivityForResult(intent, SPEECH_REQUEST_CODE);
+        } catch (Exception e) {
+            Toast.makeText(this, "Voice input not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SPEECH_REQUEST_CODE && resultCode == RESULT_OK && data != null) {
+            ArrayList<String> result = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (result != null && !result.isEmpty()) {
+                etMessage.setText(result.get(0));
+                sendMessage();
+            }
+        }
     }
 
     private void sendMessage() {
@@ -107,33 +139,55 @@ public class GeminiChatbotActivity extends AppCompatActivity {
         rvChat.scrollToPosition(chatMessages.size() - 1);
     }
 
-    // Small internal classes for Chat
     static class ChatMessage {
         String text;
         boolean isUser;
         ChatMessage(String text, boolean isUser) { this.text = text; this.isUser = isUser; }
     }
 
-    static class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder> {
+    class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int TYPE_USER = 1;
+        private static final int TYPE_AI = 2;
         List<ChatMessage> messages;
         ChatAdapter(List<ChatMessage> messages) { this.messages = messages; }
+
+        @Override
+        public int getItemViewType(int position) {
+            return messages.get(position).isUser ? TYPE_USER : TYPE_AI;
+        }
+
         @NonNull
         @Override
-        public ChatViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
-            return new ChatViewHolder(v);
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            if (viewType == TYPE_USER) {
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat_user, parent, false);
+                return new UserViewHolder(v);
+            } else {
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat_ai, parent, false);
+                return new AIViewHolder(v);
+            }
         }
+
         @Override
-        public void onBindViewHolder(@NonNull ChatViewHolder holder, int position) {
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             ChatMessage m = messages.get(position);
-            TextView tv = (TextView) holder.itemView;
-            tv.setText((m.isUser ? "You: " : "AI: ") + m.text);
-            tv.setPadding(32, 16, 32, 16);
+            if (holder instanceof UserViewHolder) {
+                ((UserViewHolder) holder).tvMessage.setText(m.text);
+            } else {
+                ((AIViewHolder) holder).tvMessage.setText(m.text);
+            }
         }
+
         @Override
         public int getItemCount() { return messages.size(); }
-        static class ChatViewHolder extends RecyclerView.ViewHolder {
-            ChatViewHolder(View v) { super(v); }
+
+        class UserViewHolder extends RecyclerView.ViewHolder {
+            TextView tvMessage;
+            UserViewHolder(View v) { super(v); tvMessage = v.findViewById(R.id.tv_message); }
+        }
+        class AIViewHolder extends RecyclerView.ViewHolder {
+            TextView tvMessage;
+            AIViewHolder(View v) { super(v); tvMessage = v.findViewById(R.id.tv_message); }
         }
     }
 }
