@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -49,6 +50,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         listenToUserData();
+
+        FloatingActionButton fabGemini = findViewById(R.id.fab_gemini);
+        fabGemini.setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, GeminiChatbotActivity.class));
+        });
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
         

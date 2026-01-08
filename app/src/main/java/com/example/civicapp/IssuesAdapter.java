@@ -1,6 +1,7 @@
 package com.example.civicapp;
 
 import android.content.Intent;
+import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,7 +11,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.List;
+import java.util.Map;
 
 public class IssuesAdapter extends RecyclerView.Adapter<IssuesAdapter.IssueViewHolder> {
 
@@ -30,8 +34,11 @@ public class IssuesAdapter extends RecyclerView.Adapter<IssuesAdapter.IssueViewH
     @Override
     public void onBindViewHolder(@NonNull IssueViewHolder holder, int position) {
         Issue issue = issueList.get(position);
-        holder.tvTitle.setText(issue.getTitle());
-        holder.tvSubtitle.setText(issue.getLocation());
+        holder.tvTitle.setText(issue.getTitle() != null ? issue.getTitle() : "Civic Issue");
+        
+        String timeAgo = (String) DateUtils.getRelativeTimeSpanString(issue.getTimestamp(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
+        holder.tvSubtitle.setText(timeAgo + " • " + issue.getLocation());
+        
         holder.tvStatus.setText(issue.getStatus());
 
         if ("resolved".equalsIgnoreCase(issue.getStatus())) {
@@ -40,6 +47,23 @@ public class IssuesAdapter extends RecyclerView.Adapter<IssuesAdapter.IssueViewH
         } else {
             holder.tvStatus.setBackgroundResource(R.drawable.bg_status_pending);
             holder.tvStatus.setTextColor(holder.itemView.getContext().getColor(R.color.accent_blue));
+        }
+
+        // Load Real Image from Firebase
+        Map<String, Object> files = issue.getFiles();
+        if (files != null && files.containsKey("images")) {
+            Object imagesObj = files.get("images");
+            if (imagesObj instanceof List) {
+                List<String> images = (List<String>) imagesObj;
+                if (!images.isEmpty()) {
+                    Glide.with(holder.itemView.getContext())
+                            .load(images.get(0))
+                            .centerCrop()
+                            .placeholder(R.drawable.civiclogo)
+                            .into(holder.ivIcon);
+                    holder.ivIcon.setPadding(0, 0, 0, 0);
+                }
+            }
         }
 
         holder.itemView.setOnClickListener(v -> {

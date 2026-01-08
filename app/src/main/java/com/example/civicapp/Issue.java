@@ -1,5 +1,6 @@
 package com.example.civicapp;
 
+import com.google.firebase.firestore.PropertyName;
 import java.util.List;
 import java.util.Map;
 
@@ -64,7 +65,9 @@ public class Issue {
     public long getTimestamp() { return timestamp; }
     public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
 
+    @PropertyName("isValid")
     public boolean isIsValid() { return isValid; }
+    @PropertyName("isValid")
     public void setIsValid(boolean isValid) { this.isValid = isValid; }
 
     public int getVerifications() { return verifications; }

@@ -32,7 +32,7 @@
                     android:id="@+id/tv_header_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hi, Sagar!"
+                    android:text="CivSetu"
                     android:textColor="@color/text_dark_blue"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -63,12 +63,23 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Fragment Container -->
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_gemini"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="100dp"
+        android:src="@android:drawable/stat_notify_chat"
+        app:backgroundTint="@color/primary_blue"
+        app:tint="@color/white"
+        app:rippleColor="@color/secondary_blue" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"

@@ -64,6 +64,11 @@
             android:exported="false"
             android:label="Select Location" />
 
+        <activity
+            android:name=".GeminiChatbotActivity"
+            android:exported="false"
+            android:label="AI Assistant" />
+
         <service
             android:name=".MyFirebaseMessagingService"
             android:exported="false">

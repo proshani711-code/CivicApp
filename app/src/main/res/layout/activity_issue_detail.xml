@@ -218,7 +218,6 @@
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@android:drawable/ic_menu_gallery"
-                    app:tint="@color/primary_blue"
                     android:background="@color/secondary_blue"/>
             </com.google.android.material.card.MaterialCardView>
 
