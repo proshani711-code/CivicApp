@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -68,8 +69,8 @@ public class GeminiChatbotActivity extends AppCompatActivity {
         rvChat.setLayoutManager(layoutManager);
         rvChat.setAdapter(adapter);
 
-        // API Key update as requested
-        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyCsA8xp0j9zR-msmJNr8ZO5PIJWbCNBLb0");
+        // Updated working API Key: AIzaSyCF-QVGcy_Q_lY3T6Y7crtNzzUz-v0A0N4
+        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyCF-QVGcy_Q_lY3T6Y7crtNzzUz-v0A0N4");
         model = GenerativeModelFutures.from(gm);
 
         btnSend.setOnClickListener(v -> sendMessage());
@@ -127,7 +128,8 @@ public class GeminiChatbotActivity extends AppCompatActivity {
             public void onFailure(Throwable t) {
                 runOnUiThread(() -> {
                     if (progressBar != null) progressBar.setVisibility(View.GONE);
-                    Toast.makeText(GeminiChatbotActivity.this, "AI error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    addMessage("Sorry, I encountered an error. Please try again.", false);
+                    Log.e("Gemini", "Error: " + t.getMessage());
                 });
             }
         }, executor);
