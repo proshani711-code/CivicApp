@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
@@ -54,22 +53,16 @@ public class ReportsFragment extends Fragment {
     }
 
     private void fetchUserReports() {
-        if (mAuth.getCurrentUser() == null) {
-            Log.e(TAG, "No user logged in");
-            return;
-        }
+        if (mAuth.getCurrentUser() == null) return;
 
         String currentUid = mAuth.getUid();
-        Log.d(TAG, "Fetching reports for UID: " + currentUid);
 
-        // Fetching without orderBy to avoid composite index requirement error
         db.collection("issues")
                 .whereEqualTo("uid", currentUid)
                 .addSnapshotListener((value, error) -> {
                     if (error != null) {
-                        Log.e(TAG, "Firestore error: ", error);
                         if (isAdded()) {
-                            Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                         }
                         return;
                     }
@@ -84,11 +77,15 @@ public class ReportsFragment extends Fragment {
                             }
                         }
                         
-                        // Sort manually by timestamp (descending)
-                        Collections.sort(issueList, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+                        // Sort by createdAt descending locally
+                        Collections.sort(issueList, (a, b) -> {
+                            String d1 = a.getFormattedCreatedAt();
+                            String d2 = b.getFormattedCreatedAt();
+                            if (d1 != null && d2 != null) return d2.compareTo(d1);
+                            return 0;
+                        });
                         
                         adapter.notifyDataSetChanged();
-                        Log.d(TAG, "Fetched " + issueList.size() + " reports");
                     }
                 });
     }

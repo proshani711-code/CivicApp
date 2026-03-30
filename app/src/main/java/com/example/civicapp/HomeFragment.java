@@ -2,6 +2,7 @@ package com.example.civicapp;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,60 +19,52 @@ import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
 
 public class HomeFragment extends Fragment {
 
-    private RecyclerView rvRecentActivity, rvNews;
+    private static final String TAG = "HomeFragment";
+
+    private RecyclerView rvRecentActivity;
     private IssuesAdapter issuesAdapter;
-    private NewsAdapter newsAdapter;
-    private List<Issue> issueList;
-    private List<NewsResponse.Article> newsArticles;
+    private List<Issue> issueList = new ArrayList<>();
+
     private TextView tvStatsReported, tvStatsResolved;
+
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
-        
+
         tvStatsReported = view.findViewById(R.id.tv_stats_reported);
         tvStatsResolved = view.findViewById(R.id.tv_stats_resolved);
 
-        // Setup Recent Activity
         rvRecentActivity = view.findViewById(R.id.rv_recent_activity);
-        issueList = new ArrayList<>();
-        issuesAdapter = new IssuesAdapter(issueList);
         rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        issuesAdapter = new IssuesAdapter(issueList);
         rvRecentActivity.setAdapter(issuesAdapter);
 
-        // Setup News
-        rvNews = view.findViewById(R.id.rv_news);
-        newsArticles = new ArrayList<>();
-        newsAdapter = new NewsAdapter(newsArticles);
-        rvNews.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
-        rvNews.setAdapter(newsAdapter);
-
         MaterialButton btnReport = view.findViewById(R.id.btn_report_home);
-        btnReport.setOnClickListener(v -> {
-            startActivity(new Intent(getActivity(), ReportIssueActivity.class));
-        });
+        btnReport.setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), ReportIssueActivity.class))
+        );
 
-        fetchRecentIssues();
-        fetchNews();
         fetchUserStats();
+        fetchGlobalRecentIssues();
 
         return view;
     }
@@ -80,74 +73,56 @@ public class HomeFragment extends Fragment {
         if (mAuth.getCurrentUser() == null) return;
         String uid = mAuth.getUid();
 
-        // Count total reports submitted by this user
         db.collection("issues")
                 .whereEqualTo("uid", uid)
                 .addSnapshotListener((value, error) -> {
                     if (error != null) return;
                     if (value != null) {
-                        tvStatsReported.setText(String.valueOf(value.size()));
-                    }
-                });
-
-        // Count resolved reports for this user
-        db.collection("issues")
-                .whereEqualTo("uid", uid)
-                .whereEqualTo("status", "resolved")
-                .addSnapshotListener((value, error) -> {
-                    if (error != null) return;
-                    if (value != null) {
-                        tvStatsResolved.setText(String.valueOf(value.size()));
+                        int reported = value.size();
+                        int resolved = 0;
+                        for (QueryDocumentSnapshot doc : value) {
+                            String status = doc.getString("status");
+                            if ("resolved".equalsIgnoreCase(status)) {
+                                resolved++;
+                            }
+                        }
+                        tvStatsReported.setText(String.valueOf(reported));
+                        tvStatsResolved.setText(String.valueOf(resolved));
                     }
                 });
     }
 
-    private void fetchRecentIssues() {
+    private void fetchGlobalRecentIssues() {
+        // Fetch ALL issues globally for the activity feed (no UID filter)
         db.collection("issues")
-                .orderBy("timestamp", Query.Direction.DESCENDING)
-                .limit(5)
                 .addSnapshotListener((value, error) -> {
-                    if (error != null) return;
+                    if (error != null) {
+                        if (isAdded()) {
+                            Toast.makeText(getContext(), "Error syncing global feed", Toast.LENGTH_SHORT).show();
+                        }
+                        return;
+                    }
+
                     if (value != null) {
                         issueList.clear();
-                        for (com.google.firebase.firestore.DocumentSnapshot doc : value.getDocuments()) {
+                        for (QueryDocumentSnapshot doc : value) {
                             Issue issue = doc.toObject(Issue.class);
                             if (issue != null) {
                                 issue.setId(doc.getId());
                                 issueList.add(issue);
                             }
                         }
+
+                        // Sort by timestamp descending locally
+                        Collections.sort(issueList, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+
+                        // Show top 10 recent activities globally
+                        if (issueList.size() > 10) {
+                            issueList.subList(10, issueList.size()).clear();
+                        }
+
                         issuesAdapter.notifyDataSetChanged();
                     }
                 });
-    }
-
-    private void fetchNews() {
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("https://newsapi.org/")
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        NewsApiService service = retrofit.create(NewsApiService.class);
-        // Using the new API key provided
-        Call<NewsResponse> call = service.getTopHeadlines("in", "technology", "a77db488da8de2941560ab37a75b02a3");
-
-        call.enqueue(new Callback<NewsResponse>() {
-            @Override
-            public void onResponse(Call<NewsResponse> call, Response<NewsResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    newsArticles.clear();
-                    newsArticles.addAll(response.body().getArticles());
-                    newsAdapter.notifyDataSetChanged();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<NewsResponse> call, Throwable t) {
-                if (isAdded()) {
-                    Toast.makeText(getContext(), "Failed to load news", Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
     }
 }

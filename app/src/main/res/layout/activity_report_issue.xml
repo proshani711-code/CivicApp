@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/report_root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_light_blue">
+    android:background="?android:attr/windowBackground">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_light_blue"
+        android:background="?android:attr/windowBackground"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -16,8 +17,8 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@android:drawable/ic_menu_revert"
-            app:title="Report New Issue"
-            app:titleTextColor="@color/text_dark_blue" />
+            app:title="Report Civic Issue"
+            app:titleTextColor="?android:attr/textColorPrimary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -32,38 +33,70 @@
             android:orientation="vertical"
             android:padding="24dp">
 
+            <!-- Description Card -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
                 android:text="Describe the Issue"
-                android:textColor="@color/text_dark_blue"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:textColor="?android:attr/textColorPrimary"
+                android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/secondary_blue"
+                app:strokeWidth="1dp">
+
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="What's happening?"
+                    android:background="@android:color/transparent"
+                    android:hint="What is happening? "
                     android:inputType="textMultiLine"
                     android:minLines="3"
                     android:padding="16dp"
-                    android:background="@android:color/transparent" />
+                    android:textColor="?android:attr/textColorPrimary" />
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Category Selector -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Add Media"
-                android:textColor="@color/text_dark_blue"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:layout_marginBottom="8dp"
+                android:text="Issue Category"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/secondary_blue"
+                app:strokeWidth="1dp">
+
+                <Spinner
+                    android:id="@+id/spinner_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:entries="@array/issue_categories"
+                    android:paddingHorizontal="12dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Media Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Add Proof (Photo/Video)"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -76,113 +109,116 @@
                     android:layout_width="120dp"
                     android:layout_height="120dp"
                     android:layout_marginEnd="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardBackgroundColor="@color/secondary_blue"
                     app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    android:clickable="true"
-                    android:focusable="true">
+                    app:cardElevation="0dp">
 
                     <ImageView
                         android:id="@+id/iv_preview"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:src="@android:drawable/ic_menu_camera"
                         android:padding="32dp"
-                         />
+                        android:scaleType="centerCrop"
+                        android:src="@android:drawable/ic_menu_camera" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
                     android:orientation="vertical">
-                    
+
                     <TextView
                         android:id="@+id/tv_media_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Take photo or record video"
-                        android:textColor="@color/text_hint_blue"
+                        android:text="Tap icon to capture"
+                        android:textColor="?android:attr/textColorSecondary"
                         android:textSize="14sp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-                        
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_record_voice"
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Record Voice"
+                            android:padding="0dp"
+                            android:text="Add Voice"
                             android:textAllCaps="false"
                             app:icon="@android:drawable/ic_btn_speak_now"
-                            app:iconTint="@color/primary_blue"
-                            android:padding="0dp"/>
+                            app:iconTint="@color/primary_blue" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_play_voice"
                             style="@style/Widget.Material3.Button.Icon"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
+                            android:layout_marginStart="8dp"
                             android:visibility="gone"
                             app:icon="@android:drawable/ic_media_play"
-                            app:iconTint="@color/success_green"
-                            android:layout_marginStart="8dp"/>
+                            app:iconTint="@color/success_green" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_voice_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=""
                         android:textColor="@color/success_green"
                         android:textSize="12sp"
-                        android:visibility="gone"/>
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Location Picker -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Location"
-                android:textColor="@color/text_dark_blue"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:layout_marginBottom="8dp"
+                android:text="Precise Location"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btn_detect_location"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="32dp"
+                android:clickable="true"
+                android:focusable="true"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/secondary_blue"
-                app:strokeWidth="1dp"
-                android:clickable="true"
-                android:focusable="true">
+                app:strokeWidth="1dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="16dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:padding="16dp">
+
                     <ImageView
                         android:id="@+id/iv_location_icon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@android:drawable/ic_menu_mylocation"
                         app:tint="@color/primary_blue" />
+
                     <TextView
                         android:id="@+id/tv_location_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Tap to detect location"
+                        android:text="Select on Map"
                         android:textColor="@color/primary_blue"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -193,19 +229,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:visibility="gone"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="16dp"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_submit_report"
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
-                android:text="Submit Report"
+                android:text="Submit Verified Report"
                 android:textAllCaps="false"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                app:cornerRadius="16dp"
-                app:backgroundTint="@color/primary_blue" />
+                app:backgroundTint="@color/primary_blue"
+                app:cornerRadius="16dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

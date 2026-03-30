@@ -148,21 +148,5 @@
             android:layout_height="wrap_content"
             android:nestedScrollingEnabled="false" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="16dp"
-            android:text="Civic News &amp; Updates"
-            android:textColor="@color/text_dark_blue"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_news"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false" />
-
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

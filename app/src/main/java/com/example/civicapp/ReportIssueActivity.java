@@ -14,6 +14,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,8 +30,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -40,87 +46,85 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.HashMap;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 public class ReportIssueActivity extends AppCompatActivity {
 
     private static final String TAG = "ReportIssueActivity";
+
     private ImageView ivPreview;
     private TextView tvMediaStatus, tvLocationStatus, tvVoiceStatus;
     private MaterialButton btnPlayVoice, btnRecordVoice, btnSubmit;
     private ProgressBar progressBar;
     private EditText etDescription;
-    
+    private Spinner spinnerCategory;
+
     private boolean isLocationDetected = false;
     private boolean isRecording = false;
+
     private Uri mediaUri = null;
     private Bitmap photoBitmap = null;
     private String audioPath = null;
-    
-    private double currentLat = 18.5590; 
-    private double currentLng = 73.8050;
+
+    private double currentLat = 0;
+    private double currentLng = 0;
     private String currentAreaName = "Unknown Area";
-    
+
     private MediaRecorder recorder = null;
     private FirebaseFirestore db;
     private FirebaseStorage storage;
     private FirebaseAuth mAuth;
 
-    private final ActivityResultLauncher<String[]> requestPermissionsLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(),
-            permissions -> {
-                boolean allGranted = true;
-                for (boolean granted : permissions.values()) {
-                    if (!granted) allGranted = false;
-                }
-                if (!allGranted) {
-                    Toast.makeText(this, "Permissions are required for reporting", Toast.LENGTH_SHORT).show();
-                }
-            }
-    );
+    private final ActivityResultLauncher<String[]> requestPermissionsLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    permissions -> {
+                        boolean allGranted = true;
+                        for (Map.Entry<String, Boolean> entry : permissions.entrySet()) {
+                            if (!entry.getValue()) {
+                                allGranted = false;
+                                break;
+                            }
+                        }
+                        if (!allGranted) {
+                            Toast.makeText(this, "Permissions are required for reporting", Toast.LENGTH_SHORT).show();
+                        }
+                    });
 
-    private final ActivityResultLauncher<Intent> mediaLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Bundle extras = result.getData().getExtras();
-                    if (extras != null && extras.get("data") != null) {
-                        photoBitmap = (Bitmap) extras.get("data");
-                        ivPreview.setImageBitmap(photoBitmap);
-                        ivPreview.setPadding(0, 0, 0, 0);
-                        tvMediaStatus.setText("Photo attached");
-                        mediaUri = null;
-                    } else if (result.getData().getData() != null) {
-                        mediaUri = result.getData().getData();
-                        ivPreview.setImageResource(android.R.drawable.presence_video_online);
-                        ivPreview.setPadding(32, 32, 32, 32);
-                        tvMediaStatus.setText("Video attached");
-                        photoBitmap = null;
-                    }
-                }
-            }
-    );
+    private final ActivityResultLauncher<Intent> mediaLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                            if (result.getData().getExtras() != null && result.getData().getExtras().get("data") != null) {
+                                photoBitmap = (Bitmap) result.getData().getExtras().get("data");
+                                ivPreview.setImageBitmap(photoBitmap);
+                                tvMediaStatus.setText("Photo attached");
+                                mediaUri = null;
+                            } else if (result.getData().getData() != null) {
+                                mediaUri = result.getData().getData();
+                                ivPreview.setImageResource(android.R.drawable.presence_video_online);
+                                tvMediaStatus.setText("Video attached");
+                                photoBitmap = null;
+                            }
+                        }
+                    });
 
-    private final ActivityResultLauncher<Intent> locationPickerLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    currentLat = result.getData().getDoubleExtra("lat", currentLat);
-                    currentLng = result.getData().getDoubleExtra("lng", currentLng);
-                    currentAreaName = result.getData().getStringExtra("areaName");
-                    
-                    tvLocationStatus.setText(currentAreaName + " (" + String.format(Locale.US, "%.4f, %.4f", currentLat, currentLng) + ")");
-                    isLocationDetected = true;
-                    ImageView icon = findViewById(R.id.iv_location_icon);
-                    if (icon != null) icon.setImageResource(android.R.drawable.checkbox_on_background);
-                }
-            }
-    );
+    private final ActivityResultLauncher<Intent> locationPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                            currentLat = result.getData().getDoubleExtra("lat", 0);
+                            currentLng = result.getData().getDoubleExtra("lng", 0);
+                            currentAreaName = result.getData().getStringExtra("areaName");
+                            tvLocationStatus.setText(currentAreaName != null ? currentAreaName : "Location Selected");
+                            isLocationDetected = true;
+                        }
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -133,7 +137,13 @@ public class ReportIssueActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
 
         audioPath = getExternalCacheDir().getAbsolutePath() + "/civic_report_voice.3gp";
-        
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
         requestPermissions();
         initViews();
     }
@@ -148,9 +158,7 @@ public class ReportIssueActivity extends AppCompatActivity {
 
     private void initViews() {
         Toolbar toolbar = findViewById(R.id.toolbar);
-        if (toolbar != null) {
-            toolbar.setNavigationOnClickListener(v -> finish());
-        }
+        if (toolbar != null) toolbar.setNavigationOnClickListener(v -> finish());
 
         ivPreview = findViewById(R.id.iv_preview);
         tvMediaStatus = findViewById(R.id.tv_media_status);
@@ -161,17 +169,13 @@ public class ReportIssueActivity extends AppCompatActivity {
         btnSubmit = findViewById(R.id.btn_submit_report);
         progressBar = findViewById(R.id.progress_bar);
         etDescription = findViewById(R.id.et_description);
+        spinnerCategory = findViewById(R.id.spinner_category);
 
         findViewById(R.id.btn_add_photo).setOnClickListener(v -> showMediaSelectionDialog());
         btnRecordVoice.setOnClickListener(v -> toggleVoiceRecording());
         btnPlayVoice.setOnClickListener(v -> playAudio());
         findViewById(R.id.btn_detect_location).setOnClickListener(v -> launchLocationPicker());
-        btnSubmit.setOnClickListener(v -> startSubmission());
-    }
-
-    private void launchLocationPicker() {
-        Intent intent = new Intent(this, LocationPickerActivity.class);
-        locationPickerLauncher.launch(intent);
+        btnSubmit.setOnClickListener(v -> handleSubmission());
     }
 
     private void showMediaSelectionDialog() {
@@ -201,30 +205,26 @@ public class ReportIssueActivity extends AppCompatActivity {
             recorder.prepare();
             recorder.start();
             isRecording = true;
-            if (tvVoiceStatus != null) {
-                tvVoiceStatus.setVisibility(View.VISIBLE);
-                tvVoiceStatus.setText("Recording...");
-            }
-            if (btnRecordVoice != null) btnRecordVoice.setText("Stop");
-        } catch (IOException e) { 
-            Log.e(TAG, "Recording failed", e);
-        }
+            tvVoiceStatus.setVisibility(View.VISIBLE);
+            tvVoiceStatus.setText("Recording...");
+            btnRecordVoice.setText("Stop");
+        } catch (IOException e) { Log.e(TAG, "Recording failed", e); }
     }
 
     private void stopRecording() {
         if (recorder != null) {
             try {
                 recorder.stop();
-            } catch (RuntimeException e) {
+                recorder.release();
+            } catch (Exception e) {
                 Log.e(TAG, "Stop failed", e);
             }
-            recorder.release();
             recorder = null;
         }
         isRecording = false;
-        if (btnRecordVoice != null) btnRecordVoice.setText("Record Voice");
-        if (tvVoiceStatus != null) tvVoiceStatus.setText("Voice recorded");
-        if (btnPlayVoice != null) btnPlayVoice.setVisibility(View.VISIBLE);
+        btnRecordVoice.setText("Record Voice");
+        tvVoiceStatus.setText("Voice recorded");
+        btnPlayVoice.setVisibility(View.VISIBLE);
     }
 
     private void playAudio() {
@@ -233,130 +233,183 @@ public class ReportIssueActivity extends AppCompatActivity {
             player.setDataSource(audioPath);
             player.prepare();
             player.start();
-            player.setOnCompletionListener(MediaPlayer::release);
         } catch (IOException e) { e.printStackTrace(); }
     }
 
-    private void startSubmission() {
-        if (mAuth.getCurrentUser() == null) {
-            Toast.makeText(this, "Session expired. Please login again.", Toast.LENGTH_LONG).show();
+    private void launchLocationPicker() {
+        Intent intent = new Intent(this, LocationPickerActivity.class);
+        locationPickerLauncher.launch(intent);
+    }
+
+    private void handleSubmission() {
+        String description = etDescription.getText().toString().trim();
+
+        if (!isValidDescription(description)) {
+            Toast.makeText(this, "Please enter a valid issue description", Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (!isLocationDetected) {
-            Toast.makeText(this, "Please select location first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please select location", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+        if (mAuth.getCurrentUser() == null) {
+            Toast.makeText(this, "Authentication required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        progressBar.setVisibility(View.VISIBLE);
         btnSubmit.setEnabled(false);
 
-        String issueId = UUID.randomUUID().toString();
-        
+        // Security check: Check if user exists in Firestore
+        String uid = mAuth.getUid();
+        db.collection("users").document(uid).get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+            @Override
+            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                if (task.isSuccessful() && task.getResult() != null && task.getResult().exists()) {
+                    startMediaUpload();
+                } else {
+                    handleError("Security Error: User profile not verified.");
+                }
+            }
+        });
+    }
+
+    private boolean isValidDescription(String text) {
+        if (text.length() < 10) return false;
+
+        String lower = text.toLowerCase();
+        List<String> spam = Arrays.asList("aaaaa", "test", "demo", "12345", "hello", "hi");
+        for (String s : spam) {
+            if (lower.contains(s)) return false;
+        }
+
+        // Check for repeated characters (e.g., "aaaaaaaaaa")
+        return !Pattern.compile("(\\w)\\1{4,}").matcher(text).find();
+    }
+
+    private void startMediaUpload() {
+        String reportId = UUID.randomUUID().toString();
         if (photoBitmap != null) {
-            uploadBitmap(photoBitmap, issueId);
+            uploadImage(reportId);
         } else if (mediaUri != null) {
-            uploadFile(mediaUri, issueId);
+            uploadVideo(reportId);
         } else {
-            uploadVoiceIfAvailable(new ArrayList<>(), issueId);
+            uploadVoice(new ArrayList<>(), reportId);
         }
     }
 
-    private void uploadBitmap(Bitmap bitmap, String issueId) {
+    private void uploadImage(String reportId) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos);
-        byte[] data = baos.toByteArray();
-        StorageReference ref = storage.getReference().child("issues/images/" + issueId + ".jpg");
-        ref.putBytes(data).addOnSuccessListener(taskSnapshot -> 
+        photoBitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos);
+        StorageReference ref = storage.getReference().child("issues/images/" + reportId + ".jpg");
+        ref.putBytes(baos.toByteArray()).addOnSuccessListener(taskSnapshot ->
             ref.getDownloadUrl().addOnSuccessListener(uri -> {
-                ArrayList<String> images = new ArrayList<>();
+                List<String> images = new ArrayList<>();
                 images.add(uri.toString());
-                uploadVoiceIfAvailable(images, issueId);
+                uploadVoice(images, reportId);
             })
-        ).addOnFailureListener(e -> handleError("Image Upload Failed: " + e.getMessage()));
+        ).addOnFailureListener(e -> handleError("Image upload failed: " + e.getMessage()));
     }
 
-    private void uploadFile(Uri uri, String issueId) {
-        StorageReference ref = storage.getReference().child("issues/media/" + issueId);
-        ref.putFile(uri).addOnSuccessListener(taskSnapshot -> 
-            ref.getDownloadUrl().addOnSuccessListener(downloadUri -> {
-                ArrayList<String> images = new ArrayList<>();
-                images.add(downloadUri.toString());
-                uploadVoiceIfAvailable(images, issueId);
+    private void uploadVideo(String reportId) {
+        StorageReference ref = storage.getReference().child("issues/media/" + reportId + ".mp4");
+        ref.putFile(mediaUri).addOnSuccessListener(taskSnapshot ->
+            ref.getDownloadUrl().addOnSuccessListener(uri -> {
+                List<String> images = new ArrayList<>();
+                images.add(uri.toString());
+                uploadVoice(images, reportId);
             })
-        ).addOnFailureListener(e -> handleError("Media Upload Failed: " + e.getMessage()));
+        ).addOnFailureListener(e -> handleError("Video upload failed: " + e.getMessage()));
     }
 
-    private void uploadVoiceIfAvailable(ArrayList<String> images, String issueId) {
+    private void uploadVoice(List<String> images, String reportId) {
         File voiceFile = new File(audioPath);
-        if (voiceFile.exists() && voiceFile.length() > 0 && btnPlayVoice.getVisibility() == View.VISIBLE) {
-            StorageReference ref = storage.getReference().child("issues/voice/" + issueId + ".3gp");
-            ref.putFile(Uri.fromFile(voiceFile)).addOnSuccessListener(taskSnapshot -> 
-                ref.getDownloadUrl().addOnSuccessListener(voiceUri -> saveIssueToFirestore(images, voiceUri.toString(), issueId))
-            ).addOnFailureListener(e -> handleError("Voice Upload Failed: " + e.getMessage()));
+        if (btnPlayVoice.getVisibility() == View.VISIBLE && voiceFile.exists()) {
+            StorageReference ref = storage.getReference().child("issues/voice/" + reportId + ".3gp");
+            ref.putFile(Uri.fromFile(voiceFile)).addOnSuccessListener(taskSnapshot ->
+                ref.getDownloadUrl().addOnSuccessListener(uri -> saveIssueData(images, uri.toString(), reportId))
+            ).addOnFailureListener(e -> handleError("Voice upload failed: " + e.getMessage()));
         } else {
-            saveIssueToFirestore(images, "", issueId);
+            saveIssueData(images, "", reportId);
         }
     }
 
-    private void saveIssueToFirestore(ArrayList<String> images, String voiceUrl, String issueId) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
-        sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-        String now = sdf.format(new Date());
+    private void saveIssueData(List<String> images, String voiceUrl, String reportId) {
+        String category = spinnerCategory.getSelectedItem().toString().toLowerCase();
+        String priority = getPriorityForCategory(category);
 
-        Map<String, Object> issue = new HashMap<>();
-        issue.put("uid", mAuth.getUid());
-        issue.put("title", currentAreaName);
-        issue.put("description", etDescription.getText().toString());
-        issue.put("location", currentAreaName);
-        issue.put("status", "pending");
-        issue.put("priority", "medium");
-        issue.put("createdAt", now);
-        issue.put("updatedAt", now);
-        issue.put("resolvedAt", "");
-        issue.put("resolutionRemarks", "");
-        issue.put("isValid", true);
-        issue.put("verifications", 0);
-        issue.put("timestamp", System.currentTimeMillis());
-        
         Map<String, Object> coords = new HashMap<>();
         coords.put("lat", currentLat);
         coords.put("lng", currentLng);
-        issue.put("coordinates", coords);
 
         Map<String, Object> files = new HashMap<>();
         files.put("images", images);
         files.put("voice", voiceUrl);
-        issue.put("files", files);
+        files.put("documents", new ArrayList<>());
 
-        issue.put("agrees", new ArrayList<String>());
-        issue.put("disagrees", new ArrayList<String>());
-        issue.put("comments", new ArrayList<Map<String, Object>>());
-        
-        Map<String, Object> aiAnalysis = new HashMap<>();
-        aiAnalysis.put("category", "general");
+        // SLA Calculation
+        int slaDays = 7;
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, slaDays);
+        Timestamp slaEndDate = new Timestamp(cal.getTime());
+
         Map<String, Object> analysis = new HashMap<>();
-        analysis.put("baseline", "MEDIUM");
-        analysis.put("textUrgency", "MEDIUM");
-        analysis.put("confidence", 0.0);
-        analysis.put("reasoning", "Pending analysis");
+        analysis.put("baseline", priority);
+        analysis.put("textUrgency", priority);
+        analysis.put("confidence", 0.95);
+        analysis.put("reasoning", "Automatic classification based on category selection.");
+
+        Map<String, Object> aiAnalysis = new HashMap<>();
         aiAnalysis.put("analysis", analysis);
+        aiAnalysis.put("category", category);
+
+        Map<String, Object> issue = new HashMap<>();
+        issue.put("title", category.substring(0, 1).toUpperCase() + category.substring(1) + " report");
+        issue.put("description", etDescription.getText().toString().trim());
+        issue.put("category", category);
+        issue.put("priority", priority);
+        issue.put("location", currentAreaName);
+        issue.put("coordinates", coords);
+        issue.put("files", files);
         issue.put("aiAnalysis", aiAnalysis);
+        issue.put("status", "pending");
+        issue.put("slaDays", slaDays);
+        issue.put("slaEndDate", slaEndDate);
+        issue.put("slaStatus", "ON_TRACK");
+        issue.put("agrees", new ArrayList<>());
+        issue.put("disagrees", new ArrayList<>());
+        issue.put("comments", new ArrayList<>());
+        issue.put("verifications", 0);
+        issue.put("uid", mAuth.getUid());
+        issue.put("createdAt", FieldValue.serverTimestamp());
+        issue.put("updatedAt", FieldValue.serverTimestamp());
 
-        issue.put("resolutionProofs", new ArrayList<String>());
-
-        db.collection("issues").document(issueId).set(issue)
+        db.collection("issues").document(reportId).set(issue)
                 .addOnSuccessListener(aVoid -> {
-                    if (progressBar != null) progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Issue submitted successfully!", Toast.LENGTH_LONG).show();
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, "Issue reported successfully!", Toast.LENGTH_LONG).show();
                     finish();
-                }).addOnFailureListener(e -> handleError("Firestore Save Failed: " + e.getMessage()));
+                }).addOnFailureListener(e -> handleError("Final save failed: " + e.getMessage()));
     }
 
-    private void handleError(String message) {
-        if (progressBar != null) progressBar.setVisibility(View.GONE);
-        if (btnSubmit != null) btnSubmit.setEnabled(true);
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
-        Log.e(TAG, message);
+    private String getPriorityForCategory(String category) {
+        switch (category) {
+            case "pothole":
+            case "water":
+                return "HIGH";
+            case "drainage":
+            case "road":
+                return "MEDIUM";
+            default:
+                return "LOW";
+        }
+    }
+
+    private void handleError(String msg) {
+        progressBar.setVisibility(View.GONE);
+        btnSubmit.setEnabled(true);
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
     }
 }

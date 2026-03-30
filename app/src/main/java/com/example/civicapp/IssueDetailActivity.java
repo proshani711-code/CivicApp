@@ -1,10 +1,13 @@
 package com.example.civicapp;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -30,6 +33,7 @@ public class IssueDetailActivity extends AppCompatActivity {
     private ImageView ivMedia, ivDotSubmitted, ivDotReview, ivDotResolved;
     private View line1, line2;
     private MaterialButton btnPlayVoice;
+    private LinearLayout llResolutionSection, llResolutionList;
     private FirebaseFirestore db;
     private String issueId;
     private MediaPlayer mediaPlayer;
@@ -61,7 +65,9 @@ public class IssueDetailActivity extends AppCompatActivity {
 
     private void initViews() {
         Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        if (toolbar != null) {
+            toolbar.setNavigationOnClickListener(v -> finish());
+        }
 
         tvTitle = findViewById(R.id.tv_detail_title);
         tvLocation = findViewById(R.id.tv_detail_location);
@@ -76,6 +82,9 @@ public class IssueDetailActivity extends AppCompatActivity {
         line1 = findViewById(R.id.line_1);
         line2 = findViewById(R.id.line_2);
         btnPlayVoice = findViewById(R.id.btn_play_detail_voice);
+
+        llResolutionSection = findViewById(R.id.ll_resolution_docs_section);
+        llResolutionList = findViewById(R.id.ll_resolution_docs_list);
     }
 
     private void fetchIssueDetails() {
@@ -98,25 +107,85 @@ public class IssueDetailActivity extends AppCompatActivity {
         tvTitle.setText(issue.getTitle());
         tvLocation.setText(issue.getLocation());
         tvDesc.setText(issue.getDescription());
-        tvTimeSubmitted.setText(issue.getCreatedAt());
+        tvTimeSubmitted.setText(issue.getFormattedCreatedAt());
 
         // Update Timeline based on status
-        updateTimeline(issue.getStatus(), issue.getUpdatedAt(), issue.getResolvedAt());
+        updateTimeline(issue.getStatus(), issue.getFormattedUpdatedAt(), issue.getFormattedResolvedAt());
 
         // Load Media
         Map<String, Object> files = issue.getFiles();
         if (files != null) {
-            List<String> images = (List<String>) files.get("images");
-            if (images != null && !images.isEmpty()) {
-                Glide.with(this).load(images.get(0)).into(ivMedia);
-                ivMedia.setPadding(0, 0, 0, 0);
+            Object imagesObj = files.get("images");
+            if (imagesObj instanceof List) {
+                List<String> images = (List<String>) imagesObj;
+                if (!images.isEmpty()) {
+                    Glide.with(this).load(images.get(0)).into(ivMedia);
+                    ivMedia.setPadding(0, 0, 0, 0);
+                }
             }
 
-            String voiceUrl = (String) files.get("voice");
-            if (voiceUrl != null && !voiceUrl.isEmpty()) {
-                btnPlayVoice.setVisibility(View.VISIBLE);
-                btnPlayVoice.setOnClickListener(v -> playVoice(voiceUrl));
+            Object voiceUrlObj = files.get("voice");
+            if (voiceUrlObj instanceof String) {
+                String voiceUrl = (String) voiceUrlObj;
+                if (!voiceUrl.isEmpty()) {
+                    btnPlayVoice.setVisibility(View.VISIBLE);
+                    btnPlayVoice.setOnClickListener(v -> playVoice(voiceUrl));
+                }
             }
+        }
+
+        // Display Resolution Documents and Proofs if Resolved
+        if ("resolved".equalsIgnoreCase(issue.getStatus())) {
+            llResolutionSection.setVisibility(View.VISIBLE);
+            llResolutionList.removeAllViews();
+
+            // Add Photos (resolutionProofs)
+            List<String> proofs = issue.getResolutionProofs();
+            if (proofs != null) {
+                for (String proofUrl : proofs) {
+                    ImageView imageView = new ImageView(this);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, 600);
+                    lp.setMargins(0, 0, 0, 16);
+                    imageView.setLayoutParams(lp);
+                    imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    Glide.with(this).load(proofUrl).into(imageView);
+                    llResolutionList.addView(imageView);
+                }
+            }
+
+            // Add PDF Documents
+            if (files != null) {
+                Object docsObj = files.get("documents");
+                if (docsObj instanceof List) {
+                    List<String> docs = (List<String>) docsObj;
+                    for (String docUrl : docs) {
+                        MaterialButton btnDoc = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                        lp.setMargins(0, 0, 0, 8);
+                        btnDoc.setLayoutParams(lp);
+                        btnDoc.setText("View PDF Document");
+                        btnDoc.setIcon(ContextCompat.getDrawable(this, android.R.drawable.ic_menu_save));
+                        btnDoc.setOnClickListener(v -> {
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(Uri.parse(docUrl), "application/pdf");
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+                            startActivity(Intent.createChooser(intent, "Open PDF"));
+                        });
+                        llResolutionList.addView(btnDoc);
+                    }
+                }
+            }
+
+            if (llResolutionList.getChildCount() == 0) {
+                TextView tvNoProofs = new TextView(this);
+                tvNoProofs.setText("No proofs uploaded yet.");
+                tvNoProofs.setPadding(0, 8, 0, 8);
+                llResolutionList.addView(tvNoProofs);
+            }
+        } else {
+            llResolutionSection.setVisibility(View.GONE);
         }
     }
 

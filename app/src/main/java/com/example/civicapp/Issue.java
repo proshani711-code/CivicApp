@@ -1,20 +1,29 @@
 package com.example.civicapp;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.IgnoreExtraProperties;
 import com.google.firebase.firestore.PropertyName;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+@IgnoreExtraProperties
 public class Issue {
     private String id;
     private String uid;
     private String title;
     private String description;
+    private String category;
     private String location;
     private String status;
     private String priority;
-    private String createdAt;
-    private String updatedAt;
-    private String resolvedAt;
+    
+    private Object createdAt;
+    private Object updatedAt;
+    private Object resolvedAt;
+    
     private String resolutionRemarks;
     private long timestamp;
     private boolean isValid;
@@ -41,6 +50,9 @@ public class Issue {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
 
@@ -50,14 +62,31 @@ public class Issue {
     public String getPriority() { return priority; }
     public void setPriority(String priority) { this.priority = priority; }
 
-    public String getCreatedAt() { return createdAt; }
-    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    public Object getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Object createdAt) { this.createdAt = createdAt; }
 
-    public String getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+    public Object getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Object updatedAt) { this.updatedAt = updatedAt; }
 
-    public String getResolvedAt() { return resolvedAt; }
-    public void setResolvedAt(String resolvedAt) { this.resolvedAt = resolvedAt; }
+    public Object getResolvedAt() { return resolvedAt; }
+    public void setResolvedAt(Object resolvedAt) { this.resolvedAt = resolvedAt; }
+
+    @Exclude
+    public String getFormattedCreatedAt() { return formatTime(createdAt); }
+    @Exclude
+    public String getFormattedUpdatedAt() { return formatTime(updatedAt); }
+    @Exclude
+    public String getFormattedResolvedAt() { return formatTime(resolvedAt); }
+
+    @Exclude
+    private String formatTime(Object time) {
+        if (time == null) return "";
+        if (time instanceof Timestamp) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
+            return sdf.format(((Timestamp) time).toDate());
+        }
+        return String.valueOf(time);
+    }
 
     public String getResolutionRemarks() { return resolutionRemarks; }
     public void setResolutionRemarks(String resolutionRemarks) { this.resolutionRemarks = resolutionRemarks; }

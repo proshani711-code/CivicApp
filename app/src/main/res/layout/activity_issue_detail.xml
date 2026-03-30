@@ -231,6 +231,41 @@
                 android:visibility="gone"
                 app:icon="@android:drawable/ic_btn_speak_now" />
 
+            <!-- New Section for Resolution Documents -->
+            <LinearLayout
+                android:id="@+id/ll_resolution_docs_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="24dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Resolution Proofs &amp; Documents"
+                    android:textColor="@color/text_dark_blue"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp"/>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/secondary_blue"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:id="@+id/ll_resolution_docs_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp" />
+
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

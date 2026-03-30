@@ -69,8 +69,8 @@ public class GeminiChatbotActivity extends AppCompatActivity {
         rvChat.setLayoutManager(layoutManager);
         rvChat.setAdapter(adapter);
 
-        // Updated working API Key: AIzaSyCF-QVGcy_Q_lY3T6Y7crtNzzUz-v0A0N4
-        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyCF-QVGcy_Q_lY3T6Y7crtNzzUz-v0A0N4");
+        // Updated working API Key: AIzaSyCsA8xp0j9zR-msmJNr8ZO5PIJWbCNBLb0
+        GenerativeModel gm = new GenerativeModel("gemini-1.5-flash", "AIzaSyCsA8xp0j9zR-msmJNr8ZO5PIJWbCNBLb0");
         model = GenerativeModelFutures.from(gm);
 
         btnSend.setOnClickListener(v -> sendMessage());
